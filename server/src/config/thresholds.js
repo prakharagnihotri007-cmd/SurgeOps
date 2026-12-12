@@ -8,7 +8,7 @@ async function getActiveConfig() {
   if (cfg) return cfg;
 
   return {
-    defaults: { surgePctThreshold: 50, windowMinutes: 60 },
+    defaults: { surgePctThreshold: 50, windowMinutes: 60, minZScore: 2.5 },
     byCategory: {},
     sensitivityMultipliers: { low: 1.2, medium: 1.0, high: 0.8 },
   };

@@ -19,6 +19,9 @@ const configSchema = new mongoose.Schema(
     defaults: {
       surgePctThreshold: { type: Number, default: 50 },
       windowMinutes: { type: Number, default: 60 },
+      // Surge must also be this many standard deviations above normal (noise
+      // guard, see engine/velocity.js calculateSurgeZScore).
+      minZScore: { type: Number, default: 2.5 },
     },
     byCategory: {
       type: Map,
