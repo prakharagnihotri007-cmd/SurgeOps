@@ -23,3 +23,10 @@ Thumbs.db
 
 # Tooling
 .claude/
+
+# Forecast research datasets (regenerate with server/eval/research/export.js)
+server/eval/research/data/
+server/eval/research/dv/
+# Local snapshot of your MongoDB orders (dbsnap.js): never commit
+server/eval/research/dbsnap.json
+__pycache__/
