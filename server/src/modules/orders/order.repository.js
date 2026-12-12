@@ -9,6 +9,21 @@ async function create(data) {
   return Order.create(data);
 }
 
+/**
+ * Just what demand profiling needs (time + line items) for one area since
+ * `from`, as plain objects: a 14-day scan stays cheap.
+ */
+async function findForDemandProfile(areaId, from) {
+  return Order.find({ areaId, placedAt: { $gte: from } }, { placedAt: 1, items: 1 }).lean();
+}
+
+/** Whether the area has any order in [from, to), optionally with a line in `category`. */
+async function hasOrdersBetween(areaId, from, to, category) {
+  const query = { areaId, placedAt: { $gte: from, $lt: to } };
+  if (category) query["items.category"] = category;
+  return (await Order.exists(query)) !== null;
+}
+
 /** Bulk insert — one round-trip for a whole simulated burst. */
 async function createMany(docs) {
   if (!docs.length) return [];
@@ -41,6 +56,8 @@ async function findAll(filters = {}) {
 }
 
 module.exports = {
+  findForDemandProfile,
+  hasOrdersBetween,
   create,
   createMany,
   findById,

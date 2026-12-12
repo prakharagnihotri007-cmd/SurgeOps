@@ -98,7 +98,7 @@ async function seedConfig() {
     { type: "surge_thresholds" },
     {
       type: "surge_thresholds",
-      defaults: { surgePctThreshold: 50, windowMinutes: 60 },
+      defaults: { surgePctThreshold: 50, windowMinutes: 60, minZScore: 2.5 },
       byCategory: {
         beverages: { surgePctThreshold: 60 },
         snacks: { surgePctThreshold: 55 },

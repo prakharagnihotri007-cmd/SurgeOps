@@ -17,9 +17,14 @@
 
 const MAX_ORDERS = 500;
 const MAX_DURATION_MINUTES = 180;
+const BASELINE_LOOKBACK_DAYS = 5; // the detector's baseline window
 
-// Share of orders that include the surging category at all.
-const FOCUS_SHARE = 0.75;
+// A burst is the extra demand an event causes, so every order leads with the
+// surging category and further lines are mostly more of it. This share of
+// add-on lines is instead a single unit from another category (a loaf of bread
+// with the cola): kept small, so a beverages burst doesn't push snacks and
+// essentials over their own surge thresholds too.
+const ADDON_OTHER_SHARE = 0.15;
 
 function pick(list) {
   return list[Math.floor(Math.random() * list.length)];
@@ -85,6 +90,7 @@ function buildBurst({
   if (categories.length === 0) return [];
 
   const focus = byCategory.has(focusCategory) ? focusCategory : pick(categories);
+  const others = categories.filter((c) => c !== focus);
   const count = Math.max(1, Math.min(MAX_ORDERS, Math.floor(orders)));
   const window = Math.max(1, Math.min(MAX_DURATION_MINUTES, durationMinutes));
 
@@ -94,11 +100,10 @@ function buildBurst({
 
     const size = basketSize();
     for (let line = 0; line < size; line += 1) {
-      // The first line carries the surge; later lines are incidental basket filler.
-      const category =
-        line === 0 && Math.random() < FOCUS_SHARE ? focus : pick(categories);
+      const addOther = line > 0 && others.length > 0 && Math.random() < ADDON_OTHER_SHARE;
+      const category = addOther ? pick(others) : focus;
       const product = pick(byCategory.get(category));
-      const qty = lineQty();
+      const qty = addOther ? 1 : lineQty();
 
       const existing = lines.get(product.sku);
       if (existing) existing.qty += qty;
@@ -144,7 +149,7 @@ function buildBaseline({
   orders,
   durationMinutes,
   ratio = 0.3,
-  lookbackDays = 5,
+  lookbackDays = BASELINE_LOOKBACK_DAYS,
   eventTags = [],
   referenceTime = new Date(),
 }) {
@@ -172,4 +177,4 @@ function buildBaseline({
   return all;
 }
 
-module.exports = { buildBurst, buildBaseline, MAX_ORDERS, MAX_DURATION_MINUTES };
+module.exports = { buildBurst, buildBaseline, MAX_ORDERS, MAX_DURATION_MINUTES, BASELINE_LOOKBACK_DAYS };

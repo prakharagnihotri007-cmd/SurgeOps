@@ -14,7 +14,13 @@ const productRepository = require("../products/product.repository");
 const areaService = require("../areas/area.service");
 const AppError = require("../../middleware/AppError");
 const hooks = require("../../middleware/hooks/registry");
-const { buildBurst, buildBaseline, MAX_ORDERS, MAX_DURATION_MINUTES } = require("./orderSimulator");
+const {
+  buildBurst,
+  buildBaseline,
+  MAX_ORDERS,
+  MAX_DURATION_MINUTES,
+  BASELINE_LOOKBACK_DAYS,
+} = require("./orderSimulator");
 
 function validateItems(items) {
   if (!Array.isArray(items) || items.length === 0) {
@@ -112,8 +118,16 @@ async function simulateBurst(payload, ownerId) {
   });
 
   // Optionally lay down ordinary trading on the previous days first, so the
-  // detector has a real baseline to compare the burst against.
+  // detector has a real baseline to compare the burst against. Only for a
+  // store with no orders (in this category) over those days: adding it to a
+  // store that already trades would inflate its normal level for good.
+  let addHistory = false;
   if (payload.includeBaseline) {
+    const burstStart = new Date(Date.now() - window * 60 * 1000);
+    const historyFrom = new Date(burstStart.getTime() - BASELINE_LOOKBACK_DAYS * 24 * 60 * 60 * 1000);
+    addHistory = !(await orderRepository.hasOrdersBetween(areaIdStr, historyFrom, burstStart, category));
+  }
+  if (addHistory) {
     generated.push(
       ...buildBaseline({
         areaId: areaIdStr,

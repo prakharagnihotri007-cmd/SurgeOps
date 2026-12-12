@@ -62,12 +62,19 @@ test("baskets vary — this is not one basket replayed", () => {
   assert.ok(signatures.size > 5, `expected varied baskets, saw ${signatures.size} distinct`);
 });
 
-test("the focus category dominates but does not monopolise", () => {
+test("the focus category carries the surge; others appear only as small add-ons", () => {
   const orders = burst({ orders: 300, focusCategory: "beverages" });
-  const withFocus = orders.filter((o) => o.items.some((i) => i.category === "beverages")).length;
-  const share = withFocus / orders.length;
-  assert.ok(share > 0.6, `focus category should lead, got ${share.toFixed(2)}`);
-  assert.ok(share < 1, "other categories should still appear");
+  assert.ok(
+    orders.every((o) => o.items[0].category === "beverages"),
+    "every burst order leads with the focus category"
+  );
+  const lines = orders.flatMap((o) => o.items);
+  const units = (list) => list.reduce((sum, i) => sum + i.qty, 0);
+  const otherLines = lines.filter((i) => i.category !== "beverages");
+  assert.ok(otherLines.length > 0, "other categories should still appear");
+  const otherShare = units(otherLines) / units(lines);
+  // Small enough not to push the other categories into surges of their own.
+  assert.ok(otherShare < 0.1, `other categories should stay incidental, got ${otherShare.toFixed(2)}`);
 });
 
 test("every line item is a real catalog product with a positive quantity", () => {
