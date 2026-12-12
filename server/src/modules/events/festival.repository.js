@@ -4,7 +4,10 @@ async function create(data) {
   return Festival.create(data);
 }
 
-async function findActiveOrUpcoming(city, referenceDate, lookaheadDays = 3) {
+// Festivals start counting this many days early (pre-festival demand).
+const FESTIVAL_LOOKAHEAD_DAYS = 3;
+
+async function findActiveOrUpcoming(city, referenceDate, lookaheadDays = FESTIVAL_LOOKAHEAD_DAYS) {
   const lookaheadEnd = new Date(referenceDate.getTime() + lookaheadDays * 24 * 60 * 60 * 1000);
   return Festival.find({
     city,
@@ -19,4 +22,4 @@ async function findAll(filters = {}) {
   return Festival.find(query).sort({ startDate: 1 });
 }
 
-module.exports = { create, findActiveOrUpcoming, findAll };
+module.exports = { create, findActiveOrUpcoming, findAll, FESTIVAL_LOOKAHEAD_DAYS };

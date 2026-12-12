@@ -50,4 +50,4 @@ async function recalibrateAllAreas() {
   return results;
 }
 
-module.exports = { recalibrateArea, recalibrateAllAreas };
+module.exports = { recalibrateArea, recalibrateAllAreas, mergeImpacts };
